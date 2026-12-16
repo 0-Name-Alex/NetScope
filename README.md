@@ -1,89 +1,138 @@
+<div align="center">
+
 # ◉ NetScope
 
-**Fing-style Local Network Scanner, Security Monitor & Diagnostic Suite for Windows 11**
+**Fing-style Local Network Scanner, Security Monitor & Diagnostic Suite for Windows.**  
+Built with **.NET 10**, **C# 14**, and **WPF** — featuring both a dark-mode **Desktop App** (with system tray monitoring) and an **Interactive Arrow-Key CLI** (`netscope`).
 
-NetScope combines a modern dark-theme **WPF desktop application** (with system tray monitoring) and an **interactive arrow-key CLI** (`netscope`) powered by a shared **.NET 10** networking core.
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20(x64)-0078D6?logo=windows&logoColor=white)](https://github.com/0-Name-Alex/NetScope)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+[![Language](https://img.shields.io/badge/Language-C%23%2014-239120?logo=csharp&logoColor=white)](https://github.com/0-Name-Alex/NetScope)
+[![UI](https://img.shields.io/badge/UI-WPF%20%2B%20Interactive%20CLI-0EA5E9)](https://github.com/0-Name-Alex/NetScope)
+[![Local-First](https://img.shields.io/badge/Privacy-100%25%20Local-22C55E)](https://github.com/0-Name-Alex/NetScope)
 
----
-
-## ✨ Features
-
-### 1. Multi-Protocol LAN Discovery
-- **Subnet Sweep**: Concurrent ICMP ping + TCP quick-probe + native Windows `SendARP` (`iphlpapi.dll`) MAC resolution + OS ARP table merge.
-- **Name & Service Resolution**: Reverse DNS, NetBIOS (`UDP 137`), and SSDP/UPnP (`239.255.255.250:1900`) discovery.
-- **Vendor & Device Classification**: Built-in IEEE OUI MAC-to-vendor lookup, randomized/locally administered MAC detection, and automatic device-type classification (Router, Desktop, Laptop, Phone, Tablet, Smart TV, IoT, Printer, NAS, Console, Speaker).
-- **Device Customization**: Assign custom nicknames, device types, trusted/untrusted flags, and notes.
-
-### 2. Security & Background Monitoring
-- **Intruder & Change Alerts**: Detects unknown/untrusted devices joining the LAN, IP address changes, and gateway MAC changes (ARP spoofing indicator).
-- **Risky Port Audit**: Flags high-risk open ports (`21/FTP`, `23/Telnet`, `1433/MSSQL`, `3306/MySQL`, `3389/RDP`, `5432/PostgreSQL`, `5900/VNC`).
-- **Outage Heartbeat & Tray Alerts**: Periodic connectivity check with Windows tray balloon notifications and an event timeline persisted to `%LocalAppData%\NetScope\network_state.json`.
-
-### 3. Built-in Network Diagnostic Tools
-- **Ping**: Multi-packet latency with min/avg/max/loss statistics.
-- **Port Scanner**: Top common ports or custom port ranges with service names and risk levels.
-- **Traceroute**: Hop-by-hop IP, RTT, and reverse DNS path tracing.
-- **DNS Lookup**: Direct UDP queries for `A`, `AAAA`, `MX`, `NS`, `TXT`, `CNAME`, and `PTR` records.
-- **Wake-on-LAN (WoL)**: Send UDP magic packets to wake devices by MAC address.
-- **Speed Test**: Latency, jitter, download, and upload throughput test via Cloudflare Edge.
+</div>
 
 ---
 
-## 🖥️ Two Ways to Use NetScope
+## 🤔 What is NetScope?
 
-### 1. Desktop App (`NetScope.App`)
-```powershell
-dotnet run --project src/NetScope.App/NetScope.App.csproj -c Release
-```
-- **Overview**: Active adapter, Wi-Fi SSID/BSSID/signal/channel, gateway, DNS, and public IP/ISP.
-- **Devices**: Searchable/filterable device table, right-hand **Device Inspector** drawer, quick actions, and CSV export.
-- **Security & Alerts**, **Network Tools**, **Timeline**, **Settings**, and **System Tray** minimize/notifications.
+NetScope is a **local-first network discovery and diagnostic tool** for Windows 10/11. It scans your Wi-Fi or Ethernet subnet, identifies devices by MAC vendor and service fingerprints, alerts you when unknown devices or risky ports appear, and packs a full suite of network utilities into both a native desktop UI and a terminal TUI.
 
-### 2. Interactive Arrow-Key CLI (`netscope`)
-Launch with no arguments for the interactive terminal UI (live progress bars, `↑`/`↓` navigation, bottom live device stats preview, and per-device open-port inspection):
-```powershell
-dotnet run --project src/NetScope.Cli/NetScope.Cli.csproj -c Release
-```
-Or run direct subcommands for scripting:
-```powershell
-netscope info [--json]
-netscope scan [--ports] [--json] [--no-save]
-netscope devices [--online|--offline|--untrusted] [--json]
-netscope ping <target> [-n <count>]
-netscope ports <target> [--range 1-1024 | --top]
-netscope trace <target> [--max-hops <n>]
-netscope dns <query> [--type A|AAAA|MX|NS|TXT|CNAME|PTR] [--server 1.1.1.1]
-netscope wol <mac> [--broadcast 255.255.255.255] [--port 9]
-netscope speedtest [--json]
-netscope alerts [--clear]
-netscope export <output.csv>
-```
+> 🔒 **100% local state** — device history, custom nicknames, alerts, and event timelines are stored locally in `%LocalAppData%\NetScope\network_state.json`.
 
 ---
 
-## 🏗️ Project Structure
+## ✨ Features at a Glance
+
+| Feature | Details |
+|---|---|
+| 📡 **Multi-Protocol LAN Discovery** | Concurrent ICMP sweep, TCP quick-probe, native Windows `SendARP` (`iphlpapi.dll`) MAC resolution, and OS ARP table merge. |
+| 🏷️ **Vendor & Device Fingerprinting** | Reverse DNS, NetBIOS (`UDP 137`), SSDP/UPnP (`239.255.255.250:1900`), built-in IEEE OUI vendor lookup, randomized MAC detection, and auto device-type icons. |
+| 🛡️ **Security & Intruder Alerts** | Flags unknown/untrusted devices joining the LAN, IP address changes, gateway MAC changes (ARP spoofing indicator), and risky open ports (`FTP`, `Telnet`, `RDP`, `VNC`, `MSSQL`, `MySQL`). |
+| 📶 **Wi-Fi & Public IP Telemetry** | Active adapter details, CIDR, gateway IP/MAC, DNS servers, `netsh wlan` SSID/BSSID/signal/channel, and public IP/ISP/location lookup. |
+| 🧰 **Built-in Diagnostic Tools** | **Ping** (min/avg/max/loss), **Port Scanner** (top common or custom range), **Traceroute**, **DNS Lookup** (`A`, `AAAA`, `MX`, `NS`, `TXT`, `CNAME`, `PTR`), **Wake-on-LAN**, and **Speed Test** (Cloudflare Edge). |
+| 🖥️ **Desktop UI & System Tray** | Dark-theme WPF app with **Overview**, **Devices + Inspector Drawer**, **Security**, **Tools**, **Timeline**, **Settings**, auto-scan timer, and outage tray alerts. |
+| ⌨️ **Interactive Arrow-Key CLI** | Launch `netscope` with no arguments for a sleek terminal menu with live progress bars, `↑`/`↓` navigation, bottom live stats preview, and per-device open-port inspection. |
+
+---
+
+## ⌨️ Interactive CLI & Commands (`netscope`)
+
+Run `netscope` with no arguments (or `netscope tui`) to open the interactive arrow-key terminal interface:
+
+```text
+┌──────────────────────────────────────────────────────────────────────┐
+│ ◉ NetScope Interactive CLI                                           │
+│ Fing-style Local Network Scanner & Diagnostic Suite                  │
+└──────────────────────────────────────────────────────────────────────┘
+  ↑/↓ Navigate   Enter Select   Esc/Q Back
+
+  ❯ Network Overview & Wi-Fi
+    Scan Local Network
+    Scan Local Network + Common Ports
+    Browse Discovered Devices (Inspect & Ports)
+    Ping Host
+    Port Scanner
+    ...
+  ──────────────────────────────────────────────────────────────────────
+  ℹ View active network adapter, Wi-Fi SSID/signal/channel, gateway, DNS, and public IP/ISP.
+```
+
+- **Live Progress Bars**: Real-time `[████████████░░░░] 62.0%` progress bars for LAN scans, port scans, and speed tests.
+- **Device Inspector in Terminal**: After a scan completes, browse devices with `↑`/`↓` (with a live 2-line **Device Stats** preview at the bottom) and press `Enter` on any device to view/scan its **Open Ports**, **Ping**, **Wake-on-LAN**, **Trust/Untrust**, or **Rename**.
+
+### Direct Subcommands (for Scripting)
+
+| Command | Description |
+|---|---|
+| `netscope info [--json]` | Active adapter, Wi-Fi SSID/signal, gateway, DNS, and public IP/ISP |
+| `netscope scan [--ports] [--json] [--no-save]` | Scan LAN for connected devices (optionally probe common ports) |
+| `netscope devices [--online\|--offline\|--untrusted] [--json]` | List known devices from saved state |
+| `netscope ping <target> [-n <count>]` | Ping host with min/avg/max/loss summary |
+| `netscope ports <target> [--range 1-1024 \| --top]` | Scan TCP ports with service name & risk level |
+| `netscope trace <target> [--max-hops <n>]` | Hop-by-hop traceroute with RTT & reverse DNS |
+| `netscope dns <query> [--type A\|AAAA\|MX\|NS\|TXT\|CNAME\|PTR] [--server 1.1.1.1]` | Direct UDP DNS lookup |
+| `netscope wol <mac> [--broadcast 255.255.255.255] [--port 9]` | Send Wake-on-LAN magic packet |
+| `netscope speedtest [--json]` | Measure download, upload, ping, and jitter via Cloudflare Edge |
+| `netscope alerts [--clear]` | View or clear security alerts |
+| `netscope export <output.csv>` | Export known devices and open ports to CSV |
+
+---
+
+## 🏗️ Architecture
 
 ```text
 NetScope/
 ├── NetScope.slnx
 ├── src/
-│   ├── NetScope.Core/    # Networking, discovery, OUI DB, tools, security monitor, persistence
-│   ├── NetScope.App/     # .NET 10 WPF desktop UI + system tray monitor
-│   └── NetScope.Cli/     # Interactive arrow-key TUI & scriptable CLI (netscope.exe)
+│   ├── NetScope.Core/
+│   │   ├── Models/NetworkModels.cs             # Devices, adapters, ports, alerts, events, settings
+│   │   └── Services/
+│   │       ├── DeviceDiscoveryService.cs       # Parallel ICMP/TCP/ARP sweep + NetBIOS + SSDP
+│   │       ├── NativeArp.cs                    # iphlpapi.dll SendARP & OS ARP table reader
+│   │       ├── NetworkInfoService.cs           # Adapter/CIDR, netsh Wi-Fi, public IP/ISP
+│   │       ├── NetworkToolsService.cs          # Ping, port scan, traceroute, DNS, WoL, speed test
+│   │       ├── OuiDatabase.cs                  # IEEE OUI vendor lookup & device-type inference
+│   │       ├── SecurityMonitorService.cs       # Unknown device, IP/gateway MAC & port risk checks
+│   │       └── StatePersistenceService.cs      # JSON state persistence & CSV export
+│   ├── NetScope.App/                           # .NET 10 WPF dark-mode GUI & system tray monitor
+│   └── NetScope.Cli/                           # Interactive arrow-key TUI & CLI (netscope.exe)
 └── tests/
-    └── NetScope.Tests/   # xUnit unit tests for Core & CLI
+    └── NetScope.Tests/                         # xUnit unit tests for Core & CLI
 ```
 
 ---
 
-## 🛠️ Build & Test
+## 🚀 Getting Started
 
-Requires **.NET 10 SDK** on Windows 10/11:
+### Requirements
+- **Windows 10** (1809+) or **Windows 11**
+- **.NET 10 SDK** (`winget install Microsoft.DotNet.SDK.10`)
 
+### Clone, Build & Test
 ```powershell
+git clone https://github.com/0-Name-Alex/NetScope.git
+cd NetScope
+
 # Run unit tests
 dotnet test NetScope.slnx -c Release
 
-# Build Release binaries
+# Build all projects
 dotnet build NetScope.slnx -c Release
+```
+
+### Run Desktop App or CLI
+```powershell
+# Launch WPF Desktop App
+dotnet run --project src/NetScope.App/NetScope.App.csproj -c Release
+
+# Launch Interactive Arrow-Key CLI
+dotnet run --project src/NetScope.Cli/NetScope.Cli.csproj -c Release
+```
+
+### Publish Standalone Single-File CLI
+```powershell
+dotnet publish src/NetScope.Cli/NetScope.Cli.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -o publish
 ```
