@@ -208,11 +208,27 @@ public sealed class InteractiveShell
                 return $"{status} {d.IpAddress,-15} {d.MacAddress,-17} {d.DisplayName} [{d.Vendor}{portsBadge}]";
             }).ToList();
 
+            var descriptions = state.Devices.Select(d =>
+            {
+                var status = d.IsOnline ? "Online" : "Offline";
+                var trust = d.IsTrusted ? "Trusted" : "Untrusted";
+                var ping = d.LatencyMs >= 0 ? $"{d.LatencyMs} ms" : "--";
+                var ports = d.OpenPorts.Count > 0
+                    ? string.Join(", ", d.OpenPorts.Take(5).Select(p => $"{p.Port}/{p.ServiceName}")) +
+                      (d.OpenPorts.Count > 5 ? $" (+{d.OpenPorts.Count - 5})" : "")
+                    : "Not scanned yet";
+                var hostPart = string.IsNullOrWhiteSpace(d.Hostname) ? "" : $"  |  Host: {d.Hostname}";
+
+                return $"Status: {status} ({trust})  |  Type: {d.DeviceType}  |  Ping: {ping}  |  Seen: {d.LastSeen.ToLocalTime():g}\n" +
+                       $"Vendor: {d.Vendor}{hostPart}  |  Open Ports: {ports}";
+            }).ToList();
+
             var chosen = InteractiveMenu.SelectIndex(
                 $"Discovered Devices ({state.Devices.Count})",
                 labels,
                 "Select a device to view details & open ports, or Esc/Q to return",
-                idx);
+                idx,
+                descriptions: descriptions);
 
             if (chosen < 0)
                 return;

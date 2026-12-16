@@ -183,7 +183,12 @@ public static class InteractiveMenu
 
         Console.WriteLine();
         Console.WriteLine($"\x1b[90m  {new string('─', width - 4)}\x1b[0m");
-        Console.WriteLine($"  \x1b[36mℹ\x1b[0m \x1b[37m{description}\x1b[0m");
+        var lines = description.Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var prefix = i == 0 ? "  \x1b[36mℹ\x1b[0m " : "    ";
+            Console.WriteLine($"{prefix}\x1b[37m{lines[i]}\x1b[0m");
+        }
     }
 
     public static string Prompt(string label, string defaultValue = "")
